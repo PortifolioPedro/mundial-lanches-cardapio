@@ -109,9 +109,9 @@ label{font-weight:800;display:block;margin:16px 0 6px}input,select,textarea{widt
 <div class="addons"><label style="font-size:18px">Adicionais (valem p/ o pedido)</label><div id="addonList"></div></div>
 <label>Nome</label><input id="fName" placeholder="Seu nome">
 <label>Endereço de entrega</label><input id="fAddr" placeholder="Rua, número, bairro">
-<label>Pagamento</label><select id="fPay"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
-<label>Observação</label><textarea id="fObs" rows="2" placeholder="Sem cebola, capricha na maionese..."></textarea>
-<div class="total" id="total"></div><div class="err" id="err">Informe o endereço de entrega pra gente levar seu lanche.</div>
+<label>Pagamento</label><select id="fPay"><option value="">Selecione</option><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
+<label>Observações</label><textarea id="fObs" rows="2" placeholder="Sem cebola, capricha na maionese..."></textarea>
+<div class="total" id="total"></div>
 <button class="send" onclick="sendOrder()">Enviar pedido no WhatsApp</button>
 </div></div>
 
@@ -168,16 +168,16 @@ function chg(i,d){cart[i].qty+=d; if(cart[i].qty<1)cart.splice(i,1); updateBar()
 function openCart(){document.getElementById('drawer').style.display='block';renderCart()}
 function closeCart(){document.getElementById('drawer').style.display='none'}
 document.getElementById('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeCart()});
-function sendOrder(){const addr=document.getElementById('fAddr').value.trim();
- if(!addr){document.getElementById('err').style.display='block';document.getElementById('fAddr').focus();return}
- document.getElementById('err').style.display='none';
- const name=document.getElementById('fName').value.trim(),pay=document.getElementById('fPay').value,obs=document.getElementById('fObs').value.trim();
- let msg='Olá, Mundial Lanches! Quero fazer um pedido:\n\n'+cart.map(c=>`• ${c.qty}x ${c.name} — ${money(c.price*c.qty)}`).join('\n');
+function sendOrder(){
+ const name=document.getElementById('fName').value.trim(),addr=document.getElementById('fAddr').value.trim(),pay=document.getElementById('fPay').value,obs=document.getElementById('fObs').value.trim();
+ let msg='Olá, Mundial Lanches! Quero fazer um pedido:';
+ if(cart.length)msg+='\n\n'+cart.map(c=>`• ${c.qty}x ${c.name} — ${money(c.price*c.qty)}`).join('\n');
  if(selAddon.size)msg+='\n\nAdicionais:\n'+[...selAddon].map(i=>`• ${addons[i][0]} — ${money(addons[i][1])}`).join('\n');
- msg+=`\n\nTotal: ${money(subtotal())} (taxa grátis p/ bairros vizinhos)`;
+ if(cart.length||selAddon.size)msg+=`\n\nTotal: ${money(subtotal())} (taxa grátis p/ bairros vizinhos)`;
  if(name)msg+=`\nNome: ${name}`;
- msg+=`\nEndereço de entrega: ${addr}\nPagamento: ${pay}`;
- if(obs)msg+=`\nObservação: ${obs}`;
+ if(addr)msg+=`\nEndereço de entrega: ${addr}`;
+ if(pay)msg+=`\nPagamento: ${pay}`;
+ if(obs)msg+=`\nObservações: ${obs}`;
  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');}
 updateBar();
 </script></body></html>
